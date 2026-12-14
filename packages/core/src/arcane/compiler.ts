@@ -10,6 +10,7 @@ export function compile(g:Graph):{program?:Program;errors:string[]}{
  if(!n||!Number.isSafeInteger(n.id)||n.id<1||typeof n.op!=='string'||!Object.hasOwn(signature,n.op)||!Array.isArray(n.inputs)||n.inputs.length>3)return {errors:['Bad rune or ports.']}
  if(map.has(n.id))errors.push('Duplicate rune '+n.id)
  const range=parameters[n.op]
+ if(n.value!==undefined&&!Number.isInteger(n.value))errors.push("Bad parameter")
  if(range&&(!Number.isInteger(n.value)||n.value!<range[0]||n.value!>range[1]))errors.push(n.op+' #'+n.id+' needs '+range[0]+'–'+range[1])
  map.set(n.id,n)
  }

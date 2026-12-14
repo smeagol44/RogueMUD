@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>RogueMUD · The Cinder Vault</title>
+<meta name="theme-color" content="#101017"/>
+</head><body>
+<div id="shell">
+<header>
+<div class="brand"><svg width="43" height="48" viewBox="0 0 44 48" fill="none"><path d="M22 2 39 19 22 45 5 19Z" stroke="#c1965f" stroke-width="1.5"/><path d="M22 7 32 21 22 38 12 21Z" fill="#8054bc"/><path d="m22 7 0 14-10 0Z" fill="#e3c6ff"/><path d="m22 21 10 0-10 17Z" fill="#542985"/><path d="M22 7v31M1 14l21 14 21-14M1 22l21 13 21-13" stroke="#eec58b"/><path d="m22 12 2 7 5 2-5 1-2 7-2-7-5-1 5-2Z" fill="#fff5d4"/></svg><h1>Rogue<span>MUD</span></h1></div>
+<div class="rule"><i></i></div>
+<nav id="nav"></nav>
+</header>
+<main>
+<section class="left">
+<section class="panel world">
+<div class="bar"><h2 id="location"></h2><div id="top"></div></div>
+<div class="frame"><div id="map"></div><span id="tooltip"></span></div>
+<div id="keys"></div>
+</section>
+<section class="panel chron"><div class="bar"><h3 id="chronTitle"></h3><button id="expand" class="plain" title="Open chronicle"></button></div><div id="log"></div></section>
+</section>
+<aside><section class="panel" id="stats"></section>
+<section class="panel" id="pack"></section>
+<section class="panel" id="inspect"></section>
+<section class="panel" id="magic"></section></aside>
+</main>
+</div>
+<dialog id="modal"><div class="bar"><h2 id="heading"></h2><button class="plain" id="close" aria-label="Close"></button></div><div id="body"></div></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="./src/main.ts"></script>
+</body></html>
