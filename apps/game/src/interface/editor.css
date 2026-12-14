@@ -1,15 +1,89 @@
-.workshop{width:min(1070px,98vw)}
-.work{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:15px;margin:14px 0}
-#scroll{height:clamp(300px,49vh,510px);overflow:auto;border:1px solid #3d354e;background:radial-gradient(#362e46 1px,transparent 1.2px) 0 0/16px 16px,#100f18;border-radius:7px}
-#board{position:relative;min-width:100%;min-height:100%}
-#wires{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
-.node{position:absolute;display:flex;flex-direction:column;gap:1px;width:156px;height:75px;font-size:14px;touch-action:none;cursor:grab;background:#272239;border-color:#615274}
-.node.active{border-color:#cd9bff;box-shadow:0 0 12px #aa8bd430}
-.node small{font-size:11px;color:#cdb1f1}
-#properties label,#properties select,#properties input{display:block;width:100%}
-#properties label{font-size:12px;color:#c9bddb;margin:6px 0}
-#properties p{margin-bottom:8px}
-.workshop select,.workshop input{font-size:13px;padding:8px}
-#diagnostic{font-size:13px;color:#e4c78b;margin:12px 0}
-#delay{width:60px}
-@media(max-width:810px){.work{display:block}#properties{margin-top:15px}#scroll{height:285px}}
+.workshop {
+  width: min(1070px, 98vw);
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 245px;
+  gap: 15px;
+  margin: 14px 0;
+}
+#scroll {
+  height: clamp(300px, 49vh, 510px);
+  overflow: auto;
+  border: 1px solid #3d354e;
+  background:
+    radial-gradient(#362e46 1px, transparent 1.2px) 0 0/16px 16px,
+    #100f18;
+  border-radius: 7px;
+}
+#board {
+  position: relative;
+  min-width: 100%;
+  min-height: 100%;
+}
+#wires {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 156px;
+  height: 75px;
+  font-size: 14px;
+  touch-action: none;
+  cursor: grab;
+  background: #272239;
+  border-color: #615274;
+}
+.node.active {
+  border-color: #cd9bff;
+  box-shadow: 0 0 12px #aa8bd430;
+}
+.node small {
+  font-size: 11px;
+  color: #cdb1f1;
+}
+#properties label,
+#properties select,
+#properties input {
+  display: block;
+  width: 100%;
+}
+#properties label {
+  font-size: 12px;
+  color: #c9bddb;
+  margin: 6px 0;
+}
+#properties p {
+  margin-bottom: 8px;
+}
+.workshop select,
+.workshop input {
+  font-size: 13px;
+  padding: 8px;
+}
+#diagnostic {
+  font-size: 13px;
+  color: #e4c78b;
+  margin: 12px 0;
+}
+#delay {
+  width: 60px;
+}
+@media (max-width: 810px) {
+  .work {
+    display: block;
+  }
+  #properties {
+    margin-top: 15px;
+  }
+  #scroll {
+    height: 285px;
+  }
+}
