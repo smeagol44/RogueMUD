@@ -7,3 +7,9 @@ Actor and program effects share the same resolvers. A MOVE tests a cardinal dest
 Distances are Manhattan unless specified. Coordinates start at the upper left. All gameplay quantities are integers. Heat is energy above ambient, degrees are floor(heat / capacity). Fuel is chemical energy separate from heat. Wetness is remaining cooling time. Mass sets required impulse and plate weight. Focus pays for imposition and upkeep. It cannot create heat. Generation consumes only named random streams. Ties use array order, IDs or fixed directions. Never use a clock for a simulation decision.
 
 Keep debug traces distinct from witness reports. Client animation, selection, camera, graph drafts and sound are presentation state. Version saves and re-run accepted intentions from seed, comparing per-step hashes. Do not replay DOM gestures.
+
+## Bounds and reproducibility
+
+One call advances at most one turn. Journal writes are recorded without advancing time. Descent is a transition after victory, or an explicit skip from turn zero. The scheduler checks the objective at the end of the environment phase. Existing seals only run during ongoing play.
+
+Fire has eight waves and 128 units of work per turn, counting fire visits and heat contacts. Charge has its own 24-body limit. See the [language reference](arcane-language.md) for seal bounds. The client retains 180 public entries and 1,800 trace entries. The notebook holds 100 normal entries. Debug traces are session-local. Replay uses canonical sorted-key JSON and an FNV-style checksum. Each named RNG stream is a 32-bit xorshift initialized from a hash of seed and stream name.
