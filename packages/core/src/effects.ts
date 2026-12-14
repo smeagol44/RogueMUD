@@ -1,5 +1,5 @@
 import {law} from '../../content/laws.ts'
-import {add,at,blocked,dist,hero,inventory,maxFocus,point,temp,weight,type Body,type Point,type World,type LawKey} from './model.ts'
+import {add,at,blocked,hero,inventory,maxFocus,point,temp,weight,type Body,type Point,type LawKey} from './model.ts'
 import type {Context} from './context.ts'
 export function match(c:Context,k:LawKey,b:Body){
  const l=law(c.w,k,b)
@@ -9,6 +9,11 @@ export function match(c:Context,k:LawKey,b:Body){
 export function history(b:Body,s:string){if(!b.history.includes(s))b.history=[...b.history.slice(-5),s]}
 export function damage(c:Context,b:Body,n:number,why:string,cause?:string){
  if(!b.hp||n<1)return
+ if(b.actor==='player'&&c.w.gifts?.includes('ember')&&['flames','searing heat'].includes(why))n=Math.ceil(n/2)
+ if(b.frozen&&(why==='impact'||why.includes('strike'))){
+ n+=6;b.frozen=0
+ cause=c.emit('shatter',b,'Frozen '+b.name+' shatters under impact.',cause)
+ }
  b.hp=Math.max(0,b.hp-n)
  const hit=c.emit('damage',b,b.name+' loses '+n+' HP to '+why+'.',cause)
  if(!b.hp){
@@ -81,7 +86,7 @@ export function contact(c:Context,b:Body,cause?:string){
  }
  if(tile.mat==='water'&&!b.wet)soak(c,b,match(c,'spring',tile)?.value??2,cause)
  if(tile.mat==='ash'&&b.actor==='undead'){tile.gone=true;damage(c,b,9,'warding ash',cause)}
- if(tile.mat==='oil'&&!tile.portable&&!b.oil){b.oil=2;tile.fuel=Math.max(0,tile.fuel-60);b.fuel+=60;c.emit('coat',b,b.name+' is streaked with oil.',cause)}
+ if(tile.mat==='oil'&&!tile.portable&&!b.oil){b.oil=2;const n=Math.min(tile.fuel,60);tile.fuel-=n;b.fuel+=n;c.emit('coat',b,b.name+' is streaked with oil.',cause)}
  }
 }
 export function ignite(c:Context,b:Body,cause?:string){
@@ -99,10 +104,11 @@ export function transfer(c:Context,from:Body,to:Body,request:number,cause?:strin
  from.heat-=amount;to.heat+=amount
  const e=c.emit('heat',to,from.name+' → '+to.name+' · '+amount+' heat'+(amount<request?' (limited from '+request+')':'')+'.',cause)
  if(from.heat===0&&from.burn)quench(c,from,e)
+ const beforeWet=to.wet
  if(to.wet){to.heat-=Math.min(to.heat,40);to.wet--;c.emit('steam',to,'Moisture absorbs heat.',e)}
  if(to.actor==='undead'&&amount>=36){
- const shock=match(c,'shock',to)
- if(shock){c.learn('A '+(to.wet?'wet':'dry')+' guardian fractured under sudden heat.');damage(c,to,shock.value,'thermal shock',e)}
+ const shock=match(c,'shock',{...to,wet:beforeWet})
+ if(shock){c.learn('A '+(beforeWet?'wet':'dry')+' guardian fractured under sudden heat.');damage(c,to,shock.value,'thermal shock',e)}
  }
  if(to.actor&&temp(to)>=24)damage(c,to,3,'searing heat',e)
  return ignite(c,to,e)

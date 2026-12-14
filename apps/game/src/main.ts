@@ -1,16 +1,18 @@
+import {offer} from '../../../packages/core/src/witnesses.ts'
+import {places,treasures,gifts,type Gift} from '../../../packages/content/depths.ts'
 import '@fontsource/cinzel/latin-700.css'
 import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-600.css'
 import './interface/style.css'
 import {mount} from './phaser/map.ts'
 import {pathTo,start} from './application/game.ts'
-import {svg,btn,key,el,html,on,pic,esc,open,close,toast,modal,type SymbolName} from './interface/ui.ts'
+import {svg,btn,key,el,html,on,pic,esc,open,close,toast,modal} from './interface/ui.ts'
 import {editor} from './interface/editor.ts'
-import {hero,at,here,byId,point,dist,inventory,temp,maxFocus,add,blocked,region,weight,type Point,type Intent,type Body,type Event} from '../../../packages/core/src/model.ts'
+import {hero,at,byId,point,dist,inventory,temp,maxFocus,add,blocked,region,weight,type Point,type Intent,type Body,type Event} from '../../../packages/core/src/model.ts'
 import {options,applyLabel} from '../../../packages/core/src/actions.ts'
 import {canSense} from '../../../packages/core/src/arcane/resolve.ts'
 import {examples} from '../../../packages/content/examples.ts'
-import type {Graph,Trigger} from '../../../packages/core/src/arcane/types.ts'
+import type {Graph} from '../../../packages/core/src/arcane/types.ts'
 const game=start()
 let selected=game.world.turn?hero(game.world).id:4,hoverPath:Point[]=[],walking=0,sound=false,zoomed=false
 let graph:Graph=structuredClone(examples['Heat conduit']),graphName='Heat conduit'
@@ -73,6 +75,7 @@ function dispatch(i:Intent){
  if(r.rejection){toast(r.rejection);return r}
  tone(r.events.some(e=>e.kind==='damage')?105:i.type==='cast'?610:205)
  const w=game.world,p=hero(w)
+ if(i.type==='descend')selected=p.id
  if(i.type==='move'){
  const near=at(w,p).find(b=>b!==p&&b.portable)??region(w,p,1).find(b=>b.actor==='undead')
  selected=near?.id??p.id
@@ -80,7 +83,7 @@ function dispatch(i:Intent){
  if(!byId(w,selected))selected=p.id
  hoverPath=[];hover(null);render(r.events)
  if(game.warning)toast('Unable to save automatically. Export your run.')
- if(w.status!=='playing')finish()
+ if(w.status!=='playing'&&i.type!=='note'&&i.type!=='judge')finish()
  return r
 }
 function nav(){
@@ -89,8 +92,8 @@ function nav(){
 }
 function stats(){
  const w=game.world,p=hero(w),has=inventory(w).some(b=>b.relic)
- html('stats',`<div class="player"><div class="portrait">${pic('hero')}</div><div class="meters"><div class="row"><h2>Delver</h2><span class="condition">${p.burn?'Burning':p.wet?'Wet':w.vow==='sworn'?'Sworn':w.wrath?'Forsaken':p.hp!<9?'Wounded':'Steady'}</span></div>${([['Heart','Health',p.hp!,p.max!],['Sparkles','Focus',w.focus,maxFocus(w)]] as const).map(([sym,label,n,max])=>`<div class="meter ${sym}">${svg(sym)}<div class="rail"><i style="width:${n/max*100}%"></i></div><span aria-label="${label}">${n}<em> / ${max}</em></span></div>`).join('')}</div></div>
- <div class="mission">${svg('Diamond')}<div><h4>Objective</h4>${has?'Return to the western stair.':'Recover the <strong>Heart of Dusk</strong> and escape through the western stair.'}</div></div>`)
+ html('stats',`<div class="player"><div class="portrait">${pic('hero')}</div><div class="meters"><div class="row"><h2>Delver</h2><span class="condition">${p.burn?'Burning':p.wet?'Wet':p.frozen?'Brittle':w.vow==='sworn'?'Sworn':w.wrath?'Forsaken':p.hp!<9?'Wounded':'Steady'}</span></div>${([['Heart','Health',p.hp!,p.max!],['Sparkles','Focus',w.focus,maxFocus(w)]] as const).map(([sym,label,n,max])=>`<div class="meter ${sym}">${svg(sym)}<div class="rail"><i style="width:${n/max*100}%"></i></div><span aria-label="${label}">${n}<em> / ${max}</em></span></div>`).join('')}</div></div>
+ <div class="mission">${svg('Diamond')}<div><h4>Objective</h4>${has?'Return to the white stair.':'Recover the <strong>'+treasures[w.depth??0]+'</strong> and escape through the '+(w.depth?'white':'western')+' stair.'}</div></div>`)
 }
 function pack(){
  const w=game.world,items=inventory(w)
@@ -108,13 +111,13 @@ function itemView(i:Body){
  if(el('use'))on('use',()=>{close();dispatch({type:'apply',target:recipient.id,item:i.id})})
 }
 function properties(b:Body){
- return `<div class="tags"><span>${b.mat}</span><span>Mass ${b.mass}</span><span>${temp(b)}° · ${b.heat} heat</span>${b.oil?'<span>Oiled</span>':''}${b.wet?'<span>Wet '+b.wet+'</span>':''}${b.burn?'<span>Burning</span>':''}</div>`
+ return `<div class="tags"><span>${b.mat}</span><span>Mass ${b.mass}</span><span>${temp(b)}° · ${b.heat} heat</span>${b.frozen?'<span>Frozen</span>':''}${b.oil?'<span>Oiled</span>':''}${b.wet?'<span>Wet '+b.wet+'</span>':''}${b.burn?'<span>Burning</span>':''}</div>`
 }
 function inspect(){
  const b=target(),w=game.world,p=hero(w),d=dist(b,p),opts=options(w,p,b)
- const labels={take:'Take',push:'Push',strike:'Strike',read:'Read',fill:'Refill',pray:'Pray',light:'Kindle',drop:'Drop',apply:'Use item'}
- const tip=b===p?'Select an object to inspect it or choose a target for your runes.':
- b.threshold?'Load '+b.threshold+' mass to lift the gate.':b.latched?'The latch is open.':b.burn?'Burning · '+b.fuel+' fuel left.':b.actor?'Undead · '+b.hp+' / '+b.max+' HP · '+b.power+' power':b.relic?'Take the relic back to the western stair.':b.channel?'A plate controls this oak gate.':b.form==='tablet'?'Read nearby to collect clues.':b.sacred?'Pray for focus. Quenching fire risks wrath.':b.mat==='water'?'Step in to cool down. Refill an empty pail here.':b.form==='stairs'?'Leave with the Heart of Dusk.':b.fuel?'Fuel '+b.fuel+' · combustible.':b.movable?'An impulse can shift this.':'Fixed in place.'
+ const labels={talk:'Talk',trade:'Barter',take:'Take',push:'Push',strike:'Strike',read:'Read',fill:'Refill',pray:'Pray',light:'Kindle',drop:'Drop',apply:'Use item'}
+ const tip=b.service?(b.served?'Trade completed.':offer(w,b).text):b===p?'Select an object to inspect it or choose a target for your runes.':
+ b.field==='storm'?'Conducts through wet bodies and iron on every fourth occupied turn or at 30 heat.':b.field==='rime'?'Wet bodies freeze here. Impact shatters ice.':b.threshold?'Load '+b.threshold+' mass to lift the gate.':b.latched?'The latch is open.':b.burn?'Burning · '+b.fuel+' fuel left.':b.actor?'Undead · '+b.hp+' / '+b.max+' HP · '+b.power+' power':b.relic?'Take the relic back to the white stair.':b.channel?'A plate controls this oak gate.':b.form==='tablet'?'Read nearby to collect clues.':b.sacred?'Pray for focus. Quenching fire risks wrath.':b.mat==='water'?'Step in to cool down. Refill an empty pail here.':b.form==='stairs'?'Leave with the relic.':b.fuel?'Fuel '+b.fuel+' · combustible.':b.movable?'An impulse can shift this.':'Fixed in place.'
  html('inspect',`<div class="row"><h3>${svg('ScanEye')}Inspect</h3><span class="count">${b.x}, ${b.y}</span></div>
  <div class="subject">${pic(b.form)}<div><b>${b.name}</b>${properties(b)}</div></div>
  <p>${tip}</p>
@@ -138,15 +141,17 @@ function magic(){
 function log(full=false){
  const events=game.events
  const rows=events.map(e=>[e.turn,e.text,e.kind] as const)
- if(events.length<180)rows.unshift([0,'You descend into the Cinder Vault.','entry'],[0,'Two braziers burn. A locked gate divides the ruin.','hint'])
+ if(!game.world.depth&&events.length<180)rows.unshift([0,'You descend into the Cinder Vault.','entry'],[0,'Two braziers burn. A locked gate divides the ruin.','hint'])
  return (full?rows:rows.slice(-4)).map(([turn,text,kind])=>`<div class="entry ${kind}"><time>${String(turn).padStart(3,'0')}</time><i></i><span>${esc(text)}</span></div>`).join('')
 }
 function render(events:Event[]=[]){
  const w=game.world
- html('location',svg('Castle')+'The Cinder Vault')
+ html('location',svg('Castle')+places[w.depth??0])
  html('top',`<span class="turn">${svg('Hourglass')}Turn ${String(w.turn).padStart(3,'0')}</span>`+btn('zoom','',zoomed?'ZoomOut':'ZoomIn','plain','Toggle zoom'))
  on('zoom',()=>{map.zoom();zoomed=!zoomed;render()})
  html('keys',`<span>${key('W A S D')} Move</span><span>${svg('MousePointer2')} Walk / inspect</span><span>${key('E')} Interact</span><span>${key('Space')} Wait</span>`)
+ html('touch',btn('west','','ChevronLeft','', 'Move west')+btn('north','','ChevronUp','','Move north')+btn('south','','ChevronDown','','Move south')+btn('east','','ChevronRight','','Move east')+btn('act','Act')+btn('pass','Wait'))
+ on('west',()=>move(-1,0));on('east',()=>move(1,0));on('north',()=>move(0,-1));on('south',()=>move(0,1));on('act',interact);on('pass',()=>dispatch({type:'wait'}))
  html('chronTitle',svg('ScrollText')+'Chronicle');html('expand',svg('Maximize2'))
  on('expand',()=>{open('Chronicle',log(true));el('body').scrollTop=el('body').scrollHeight})
  html('log',log());el('log').scrollTop=el('log').scrollHeight
@@ -162,33 +167,38 @@ function journal(){
  const w=game.world
  open('Field journal',`<p>${w.book.length?'Evidence and predictions in this run.':'No evidence yet. Read the carved tablet northwest of the stair or try lighting a material.'}</p>
  <form id="note"><input maxlength="160" required id="idea" placeholder="My hypothesis"><input maxlength="160" required id="prediction" placeholder="What I expect to happen"><button class="primary">Record</button></form>
- ${w.book.map((e,i)=>`<article><small>Turn ${e.turn} · ${esc(e.source)} · ${e.confidence}</small><p>${esc(e.text)}</p>${e.prediction?`<p>Prediction · ${esc(e.prediction)}</p><div class="buttons">${btn('yes'+i,'Supported','Check')}${btn('no'+i,'Disputed','X')}</div>`:''}</article>`).reverse().join('')}`)
+ ${w.book.map((e,i)=>`<article><small>Turn ${e.turn} · ${esc(e.source)} · ${e.confidence}${e.reliability?' · '+esc(e.reliability):''}</small><p>${esc(e.text)}</p>${e.prediction?`<p>Prediction · ${esc(e.prediction)}</p><div class="buttons">${btn('yes'+i,'Supported','Check')}${btn('no'+i,'Disputed','X')}</div>`:''}</article>`).reverse().join('')}`)
  el('note').onsubmit=e=>{e.preventDefault();dispatch({type:'note',idea:(el('idea') as HTMLInputElement).value,prediction:(el('prediction') as HTMLInputElement).value});journal()}
- w.book.forEach((e,index)=>{if(el('yes'+index))for(const result of ['supported','disputed'] as const)on((result==='supported'?'yes':'no')+index,()=>{dispatch({type:'judge',index,result});journal()})})
+ w.book.forEach((_,index)=>{if(el('yes'+index))for(const result of ['supported','disputed'] as const)on((result==='supported'?'yes':'no')+index,()=>{dispatch({type:'judge',index,result});journal()})})
 }
 function guide(){
  open('How to play',`<h3>Escape the vault</h3>
- <p>Take the green jewel in the eastern crypt and return to the white stair in the west. Death ends your run. Each move, strike or cast gives the dead a turn.</p>
+ <p>Take the green jewel in the eastern crypt and return to the white stair in the west. Death ends your run. Each move, strike or cast gives the dead a turn. After escaping, choose a gift to carry into two deeper, procedurally generated dungeons.</p>
  <p>Use WASD or arrows. Click empty ground to walk. Click an object to inspect it, then choose an action. Click again to cycle a stack. Approach stops if danger is near. Press E for an adjacent action, Space to wait and regain focus. Walk into enemies to strike.</p>
+ <p>On the deeper floors, speak to travelers. They trade for spare bone or ash. Check their claims against your observations. Yellow bolts mark conductive pools. Pale ice marks rime pools.</p>
  <h3>Try an experiment</h3><p>Select the oak crate above you. Press C with Heat conduit equipped. Watch the oil and check the chronicle. Later, take ash and use it against the dead by selecting a guard and clicking the ash in your inventory.</p>
  <p>The brass plate responds to weight. Gates can also be broken or burned. Pails refill beside water. A blade adds damage automatically. Drop items to make them available to runes.</p>
  <h3>Arcane · R</h3><p>Connect typed runes using their numbered inputs. Heat conduit selects the nearest visible fire within seven steps, reads its heat and sends up to 68 to the target. No fire means no heat. A broken connection blocks casting. An unused output can hurt you.</p>
  <p>Read carvings for clues. Try different seeds in Settings. Record predictions in your journal with J. Your run and current inscription save locally.</p>`)
 }
-function reset(seed:string){
- stop();game.reset(seed.trim().slice(0,48)||'cinder');selected=4;close();render()
+function reset(seed:string,deep=false){
+ stop();game.reset(seed.trim().slice(0,48)||'cinder');selected=4;close();if(deep)dispatch({type:'descend'});else render()
 }
 function finish(){
  const w=game.world
- open(w.status==='won'?'You escaped':'The vault claims you',`<p>${w.status==='won'?'The Heart of Dusk is yours.':'Your last moments are written in the chronicle.'} Turn ${w.turn} · ${esc(w.seed)}</p>${log()}<div class="buttons">${btn('retry','Retry seed','RefreshCw','primary')}${btn('new','New world','Compass')}${btn('review','Review','Eye')}</div>`)
+ open(w.status==='won'?'You escaped':'The vault claims you',`<p>${w.status==='won'?(w.depth===2?'You recovered the final relic.':'The '+treasures[w.depth??0]+' is yours.'):'Your last moments are written in the chronicle.'} Turn ${w.turn} · ${esc(w.seed)}</p>${log()}${w.status==='won'&&(w.depth??0)<2?`<article><h3>Descend to ${places[(w.depth??0)+1]}</h3><p>Keep your pack and journal. Regain 10 health and take a gift. Bound seals stay behind.</p><div class="buttons">${(Object.keys(gifts) as Gift[]).filter(g=>!w.gifts?.includes(g)).map(g=>btn('gift'+g,gifts[g],'Sparkles','arc')).join('')}</div></article>`:''}<article class="buttons">${btn('retry','Restart run','RefreshCw','primary')}${btn('new','New world','Compass')}${btn('review','Review','Eye')}</article>`)
+ for(const gift of Object.keys(gifts) as Gift[])if(el('gift'+gift))on('gift'+gift,()=>{close();dispatch({type:'descend',gift})})
  on('retry',()=>reset(w.seed));on('new',settings);on('review',close)
 }
 function settings(){
  stop()
- open('Expedition',`<h3>World seed</h3><p>Starting again replaces the current autosave. Export it first to keep it.</p><div class="buttons"><input id="seed" maxlength="48" value="${esc(game.world.seed)}">${btn('restart','Start run','RefreshCw','primary')}</div>
+ open('Expedition',`<h3>World seed</h3><p>Starting again replaces the current autosave. Export it first to keep it.</p><div class="buttons"><input id="seed" maxlength="48" value="${esc(game.world.seed)}">${btn('restart','Start vault','RefreshCw','primary')}</div>
+ <p>Start in the laboratory or skip to a seeded dungeon without a gift.</p><div class="buttons">${btn('delve','Start in Ossuary','Castle')}${game.world.status!=='playing'?btn('end','Run results'):''}</div>
  <article><h3>Save & replay</h3><p>Your run saves automatically on this device.</p>
  <div class="buttons">${btn('export','Export','Download')}${btn('import','Import','Upload')}${btn('verify','Verify replay','Check')}</div><input hidden type="file" id="file" accept=".json"><p id="report"></p></article>
  <article><h3>Developer view</h3><p>Reveals hidden laws and raw state for this seed.</p>${btn('trace','Inspect trace','ScanEye')}</article>`)
+ if(el('end'))on('end',finish)
+ on('delve',()=>reset((el('seed') as HTMLInputElement).value,true))
  on('restart',()=>reset((el('seed') as HTMLInputElement).value))
  on('verify',()=>{try{el('report').textContent='Replay matches · '+game.verify()}catch(e){el('report').textContent=String(e)}})
  on('export',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([game.exportRun()],{type:'application/json'}));a.download='RogueMUD-turn-'+game.world.turn+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)})

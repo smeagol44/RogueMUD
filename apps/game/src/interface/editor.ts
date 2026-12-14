@@ -1,9 +1,9 @@
 import {compile,filters,parameters,spliceGraph} from '../../../../packages/core/src/arcane/compiler.ts'
-import {signature,type Graph,type Op,type Trigger,type Rune} from '../../../../packages/core/src/arcane/types.ts'
+import {signature,type Graph,type Op,type Trigger} from '../../../../packages/core/src/arcane/types.ts'
 import {examples} from '../../../../packages/content/examples.ts'
 import {canSense} from '../../../../packages/core/src/arcane/resolve.ts'
 import type {World} from '../../../../packages/core/src/model.ts'
-import {el,btn,esc,html,on,open,close,svg} from './ui.ts'
+import {el,btn,esc,html,on,open,close} from './ui.ts'
 import './editor.css'
 const explanations:Record<Op,string>={
  Self:'The caster.',Target:'The chosen body within seven steps and line of sight.',Region:'A diamond around an entity. Set its radius in tiles.',Select:'Up to 16 visible bodies, nearest first.',Filter:'Keep matching bodies.',First:'Take the first match. An empty set fizzles.',Merge:'Combine two sets without duplicates.',Read:'Stored heat above ambient.',Limit:'Cap the heat request.',Split:'Divide heat into equal shares, rounding down.',Compare:'True at or above the threshold.',Gate:'Pass heat only if the first input is true.',Direction:'Cardinal direction from the first body to the second.',Force:'Choose a strength from 1 to 12.',Transfer:'Source, destination and heat. Up to 120 per transfer.',Impulse:'Move a body along a direction if force overcomes mass.',Observe:'Ring if true. Report silence otherwise.',Bind:'Root the target for up to three turns.',Recall:'Read a scalar cell from the last pulse.',Count:'Add one, capped at 999.',Store:'Store a scalar in a cell after the pulse.',Changed:'Report a change since the previous pulse. Uses a truth cell.'

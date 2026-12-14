@@ -1,6 +1,8 @@
-import {at,here,region,temp,hero,inventory,dist,type Body} from './model.ts'
+import {fields} from './fields.ts'
+import {treasures} from '../../content/depths.ts'
+import {at,here,region,temp,hero,inventory,type Body} from './model.ts'
 import type {Context} from './context.ts'
-import {damage,ignite,match,quench,transfer,reveal,history} from './effects.ts'
+import {damage,ignite,match,transfer,reveal,history} from './effects.ts'
 export function react(c:Context,limit=128,depth=8){
  const w=c.w
  const queue:{b:Body;cause?:string;wave:number}[]=[]
@@ -36,6 +38,7 @@ export function react(c:Context,limit=128,depth=8){
  }
  }
  c.wave=0
+ fields(c)
  for(const b of w.bodies.filter(here)){
  if(b.wet)b.wet--
  if(!b.burn&&b.heat){
@@ -50,6 +53,6 @@ export function react(c:Context,limit=128,depth=8){
  }
  reveal(c)
  if(w.status==='playing'&&inventory(w).some(i=>i.relic)&&at(w,hero(w)).some(b=>b.form==='stairs')){
- w.status='won';c.emit('escape',hero(w),'You escape with the Heart of Dusk.')
+ w.status='won';c.emit('escape',hero(w),'You escape with the '+treasures[w.depth??0]+'.')
  }
 }

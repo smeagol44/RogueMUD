@@ -1,3 +1,4 @@
+import {descend,gifts,places} from '../../content/depths.ts'
 import {context} from './context.ts'
 import {validate,mundane,think} from './actions.ts'
 import {react} from './reactions.ts'
@@ -15,6 +16,15 @@ export function stepWorld(input:World,i:Intent):Result{
  return result
  }
  if(i?.type==='judge'&&w.book[i.index]?.source==='Hypothesis'&&['supported','disputed'].includes(i.result)){w.book[i.index].confidence=i.result;return result}
+ if(i?.type==='descend'){
+ const reward=w.status==='won'
+ if((!reward&&w.turn!==0)||(w.depth??0)>=2)return reject('Finish this vault before descending.')
+ if(i.gift&&(!reward||!Object.hasOwn(gifts,i.gift)||w.gifts?.includes(i.gift)))return reject('Choose an unclaimed gift.')
+ w.turn++
+ descend(w,i.gift)
+ c.emit('descend',p,'You enter '+places[w.depth!] + '. ' +w.book.at(-1)!.text)
+ return result
+ }
  const reason=validate(w,p,i)
  if(reason)return reject(reason)
  if(i.type==='cast'){
@@ -36,5 +46,13 @@ export function stepWorld(input:World,i:Intent):Result{
  w.lastNoise=undefined
  react(c)
  if(w.status==='playing')tick(c,old)
+ // Include changes with no player-facing event (cooling, AI memory, expiring bindings).
+ for(const [index,b] of w.bodies.entries()){
+ const before=input.bodies[index]
+ const keys=Object.keys({...before,...b}) as (keyof typeof b)[]
+ const changes=keys.filter(k=>JSON.stringify(before[k])!==JSON.stringify(b[k]))
+ if(changes.length)c.log('diff',changes.map(k=>k+' '+JSON.stringify(before[k])+' → '+JSON.stringify(b[k])).join(', '),b.id)
+ }
+ if(w.focus!==input.focus)c.log('focus',input.focus+' → '+w.focus,p.id)
  return result
 }

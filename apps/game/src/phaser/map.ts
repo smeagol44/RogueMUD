@@ -5,7 +5,7 @@ import {here,hero,type Point,type Body,type World,type Event} from '../../../../
 type View={world:World;selection:Point;target?:Body;path:Point[]}
 const width=504,height=312
 export function mount(view:()=>View,click:(p:Point)=>void,hover:(p:Point|null)=>void){
- let update=(events:Event[])=>{},zoom=()=>{}
+ let update=(_events:Event[])=>{},zoom=()=>{}
  class Vault extends Phaser.Scene{
  create(){
  const layer=(key:string)=>{
@@ -22,7 +22,7 @@ export function mount(view:()=>View,click:(p:Point)=>void,hover:(p:Point|null)=>
  this.input.on('gameout',()=>{mouse=null;hover(null)})
  const draw=(events:Event[])=>{
  const {world:w}=view(),p=hero(w)
- if(seed!==w.seed||frame===-1){terrain(base.context,w);base.refresh();seed=w.seed}
+ if(seed!==w.seed+'|'+w.depth||frame===-1){terrain(base.context,w);base.refresh();seed=w.seed+'|'+w.depth}
  const c=actors.context;c.clearRect(0,0,width,height)
  const l=light.context;l.clearRect(0,0,width,height)
  for(const key of w.scars)glow(l,(key%21)*24+12,Math.floor(key/21)*24+12,23,'#110813df')
@@ -32,7 +32,7 @@ export function mount(view:()=>View,click:(p:Point)=>void,hover:(p:Point|null)=>
  if(b.actor==='player')glow(l,x+12,y+12,78,'#a66bff5c')
  if(b.relic)glow(l,x+12,y+12,59,'#3efbda66')
  if(b.form==='idol')glow(l,x+12,y+12,36,'#ab61ec68')
- if(b.mat==='water')glow(l,x+12,y+12,31,'#3aa2ff42')
+ if(b.mat==='water')glow(l,x+12,y+12,31,b.field==='storm'?'#987bff99':b.field?'#89eeff88':'#3aa2ff42')
  if(b.burn)glow(l,x+12,y+10,68,b.blue?'#348bffc5':'#ff7b24ba')
  c.fillStyle='#08051080';c.beginPath();c.ellipse(x+12,y+18,10,4,0,0,Math.PI*2);c.fill()
  if(!b.latched||b.threshold)sprite(c,b.form,x,y)
@@ -41,6 +41,9 @@ export function mount(view:()=>View,click:(p:Point)=>void,hover:(p:Point|null)=>
  c.fillStyle='#1d0d1f';c.fillRect(x+4,y+21,16,3)
  c.fillStyle=b.actor==='player'?'#80d99b':'#f36f78';c.fillRect(x+5,y+22,Math.ceil(14*b.hp!/b.max!),1)
  }
+ if(b.armour==='copper'){c.fillStyle='#ec9853';c.fillRect(x+6,y+2,12,3);c.fillRect(x+8,y+12,8,3)}
+ if(b.frozen||b.field==='rime'){c.fillStyle='#9eefff';c.fillRect(x+4,y+16,16,2);for(let i=0;i<4;i++)c.fillRect(x+4+i*5,y+12,1,5)}
+ if(b.field==='storm'){c.fillStyle='#eee185';for(let j=0;j<9;j++)c.fillRect(x+12-j%5,y+6+j,3,1)}
  if(b.wet){c.fillStyle='#60cdff';c.fillRect(x+20,y+3,2,3)}
  if(b.latched&&b.threshold){c.fillStyle='#7ceeb8';c.fillRect(x+10,y+10,4,3)}
  }

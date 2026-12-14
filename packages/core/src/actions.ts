@@ -1,4 +1,5 @@
-import {at,add,dir,dist,hero,byId,blocked,inventory,here,region,point,sight,maxFocus,type Intent,type Body,type World,type Verb,type Point,dirs} from './model.ts'
+import {offer,service} from './witnesses.ts'
+import {add,dir,dist,hero,byId,blocked,inventory,here,region,point,sight,maxFocus,type Intent,type Body,type World,type Verb,type Point,dirs} from './model.ts'
 import {contact,damage,history,impulse,shift,soak,transfer} from './effects.ts'
 import type {Context} from './context.ts'
 
@@ -8,6 +9,7 @@ export function options(w:World,a:Body,b:Body):Verb[]{
  if(!here(b))return []
  const d=dist(a,b),verbs:Verb[]=[]
  if(d<=1){
+ if(b.service){verbs.push('talk');if(!b.served&&offer(w,b).payment)verbs.push('trade')}
  if(b.actor!==a.actor&&b.hp&&b.solid)verbs.push('strike')
  if(d&&b.movable)verbs.push('push')
  if(b.portable&&!b.burn&&inventory(w,a.id).length<10)verbs.push('take')
@@ -47,6 +49,7 @@ export function mundane(c:Context,a:Body,i:Intent){
  if(!('target' in i))return
  const b=byId(w,i.target)!,bag=inventory(w,a.id)
  switch(i.type){
+ case 'talk':case 'trade':service(c,b,i.type);break
  case 'strike':{
  const weapon=bag.filter(i=>i.edge).sort((x,y)=>y.edge!-x.edge!)[0]
  const n=(a.power??1)+(weapon?.edge??0)
@@ -56,7 +59,7 @@ export function mundane(c:Context,a:Body,i:Intent){
  history(weapon,'Votive');weapon.edge!+=2;weapon.name='Votive blade';c.emit('forge',weapon,'The tempered edge drinks the vow.',event)
  }}
  break}
- case 'push':impulse(c,b,dir(a,b),5,event);break
+ case 'push':impulse(c,b,dir(a,b),a.actor==='player'&&w.gifts?.includes('stride')?10:5,event);break
  case 'take':
  b.held=a.id;history(b,'Carried by '+a.name);c.emit('take',b,a.name+' takes '+b.name+'.',event);break
  case 'drop':
@@ -86,7 +89,7 @@ export function mundane(c:Context,a:Body,i:Intent){
  }
 }
 
-function danger(w:World,p:Point){return region(w,p,1).some(b=>b.burn&&!b.sacred||b.mat==='ash'&&!dist(b,p))}
+function danger(w:World,p:Point){return region(w,p,1).some(b=>b.burn&&!b.sacred||b.field&&!dist(b,p)||b.mat==='ash'&&!dist(b,p))}
 export function think(w:World,a:Body):Intent{
  const p=hero(w),d=dist(a,p)
  if(d<=(a.mass<3?8:6)&&sight(w,a,p))a.goal=point(p)

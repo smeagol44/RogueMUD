@@ -11,9 +11,9 @@ export function context(w:World){
  ctx.log(kind,id+' '+text,b.id,undefined,parent)
  return id
  },
- learn(text:string,source='Observation',rumor=false){
+ learn(text:string,source='Observation',rumor=false,reliability?:string){
  if(!w.book.some(e=>e.text===text)){
- w.book.push({turn:w.turn,text,source,confidence:rumor?'rumor':'witness'})
+ w.book.push({turn:w.turn,text,source,reliability,confidence:rumor?'rumor':'witness'})
  if(w.book.length>100)w.book.shift()
  }
  }}

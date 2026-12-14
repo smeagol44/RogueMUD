@@ -5,10 +5,10 @@ import type {Snapshot,Cell,Graph} from './types.ts'
 import {compile,cost} from './compiler.ts'
 import {execute} from './vm.ts'
 export function canSense(w:World,b:Body){
- return here(b)&&dist(hero(w),b)<=7&&sight(w,hero(w),b)
+ return here(b)&&dist(hero(w),b)<=(w.gifts?.includes('mind')?9:7)&&sight(w,hero(w),b)
 }
 export function snapshot(w:World,target:number):Snapshot{
- return {target,self:hero(w).id,visible:region(w,hero(w),7).filter(b=>canSense(w,b)).map(({id,x,y,heat,burn,wet,actor,movable})=>({id,x,y,heat,burn,wet:wet>0,living:!!actor,movable}))}
+ return {target,self:hero(w).id,visible:region(w,hero(w),9).filter(b=>canSense(w,b)).map(({id,x,y,heat,burn,wet,actor,movable})=>({id,x,y,heat,burn,wet:wet>0,living:!!actor,movable}))}
 }
 function run(c:Context,g:Graph,target:number,memory:Record<string,Cell>={}){
  const {w}=c,p=hero(w),{program}=compile(g)

@@ -185,3 +185,9 @@ header{height:59px}
 #map{touch-action:manipulation}
 #inspect button{min-height:36px}
 }
+#touch{display:none}
+@media(pointer:coarse),(max-width:800px){
+#touch{display:flex;gap:4px;padding:6px}
+#touch button{flex:1;padding:9px 3px;touch-action:manipulation}
+#keys{display:none}
+}

@@ -74,6 +74,7 @@ export function terrain(c:Pen,w:World){
  box(xx-2,yy-5,4,6,'e84d24');box(xx-1,yy-8,2,8,'ffbe45');box(xx,yy-3,1,3,'fff7bb')
  glow(c,xx,yy-4,52,'#ff893878');glow(c,xx,yy-4,17,'#ff932ebb')
  }
+ if(w.climate)box(0,0,504,312,w.climate==='storm'?'42279623':'38738b27')
  const edge=c.createRadialGradient(252,156,105,252,156,290)
  edge.addColorStop(0,'transparent');edge.addColorStop(1,'#03020e9e')
  c.fillStyle=edge;c.fillRect(0,0,504,312)

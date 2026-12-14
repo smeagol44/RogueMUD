@@ -28,6 +28,24 @@ const hero=`
 #u#sld# #dls#
 # ####   ####`
 const art:Record<Form,string>={
+pilgrim:`
+       #####
+     ##feeeE#
+    #feeeeeeE#
+   #feeeEEEEE#
+   #ee######EE#
+   #E#wy##yw#E#   ##
+   #E########E#  #fa#
+  #EEehhhhhheEE#  #n#
+  #eeeefyaeeEEE#  #n#
+ #feeeE#f#EEeee###n#
+ #eeeE#lll#EeE#hnn#
+ #hhh#lllll#hh#  #n#
+  #EE#nnfnn#E#   #n#
+ #eEE#hhhhn#EE#  #n#
+ #eEE#nnnnn#EE#  #n#
+#eEEE##nnn##EE#  #n#
+ #####  ### ###  ###`,
  hero,
  sentinel:`
     ##     ##
