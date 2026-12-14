@@ -1,0 +1,13 @@
+{
+  "name":"roguemud", "type":"module","version":"0.1.0","private":true,
+  "scripts":{
+    "dev":"vite apps/game --base ./","typecheck":"tsc --noEmit",
+    "test":"node --test packages/core/tests/*.test.ts",
+    "validate":"npm run typecheck && npm test && npm run build",
+    "build":"vite build apps/game --base ./","preview":"vite preview apps/game --base ./",
+    "format":"prettier --write 'apps/**/*.{ts,css,html}' 'packages/**/*.ts' 'tools/*.ts' '*.json' '!package-lock.json'",
+    "scenario":"node tools/scenario.ts"
+  },
+  "dependencies":{"phaser":"3.90.0","@fontsource/cinzel":"5.2.5","@fontsource/inter":"5.2.5"},
+  "devDependencies":{"@types/node":"24.0.3","prettier":"3.5.3","typescript":"5.8.3","vite":"7.3.1"}
+}

@@ -1,0 +1,9 @@
+# Turn contract v1
+
+A run has one authoritative plain-data World. Each call takes one intention. Reject illegal input before spending time. Work on a private copy. Commit the player proposal, then each eligible creature by ascending numeric ID with fresh perception, then the environment, then prior inscriptions in creation order. Revalidate occupancy and available resources at each commit. Earlier actions win conflicts. Standing in a hazard is consequential even on WAIT. Invalid graphs never reach execution.
+
+Actor and program effects share the same resolvers. A MOVE tests a cardinal destination, commits displacement, then checks contacts. A transfer reads a visible source, limits the request to heat remaining, debits exactly what is credited, and tests the recipient for ignition. Fire spends finite fuel and releases heat to its neighbors. Resolve secondary reactions breadth first, once per fire per turn, with a wave and work limit. Trace saturation and discard remaining work for this tick. Surviving fires are eligible again next tick. Recheck plates, casualties and objective. Finish with a turn number and a deterministic event sequence.
+
+Distances are Manhattan unless specified. Coordinates start at the upper left. All gameplay quantities are integers. Heat is energy above ambient, degrees are floor(heat / capacity). Fuel is chemical energy separate from heat. Wetness is remaining cooling time. Mass sets required impulse and plate weight. Focus pays for imposition and upkeep. It cannot create heat. Generation consumes only named random streams. Ties use array order, IDs or fixed directions. Never use a clock for a simulation decision.
+
+Keep debug traces distinct from witness reports. Client animation, selection, camera, graph drafts and sound are presentation state. Version saves and re-run accepted intentions from seed, comparing per-step hashes. Do not replay DOM gestures.
